@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snore Decibel Test — How Loud Is Your Snoring? | SnorMate</title>
+<meta name="description" content="Free online snore decibel test using your microphone. Measure how loud a snore is in decibels, right in your browser. Nothing is recorded or uploaded.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1026;color:#e8eaf6;margin:0;padding:24px;line-height:1.6}
+main{max-width:680px;margin:0 auto}
+h1{font-size:28px} .card{background:#161d3d;border-radius:16px;padding:20px;margin:16px 0}
+button{font-size:17px;padding:12px 20px;border-radius:10px;border:0;background:#6c5ce7;color:#fff;cursor:pointer}
+#db{font-size:64px;font-weight:700;text-align:center;margin:10px 0}
+#peak{text-align:center;color:#aab} #verdict{text-align:center;font-size:18px;min-height:28px}
+.bar{height:14px;background:#232b52;border-radius:7px;overflow:hidden}.bar>div{height:100%;width:0;background:linear-gradient(90deg,#4cd964,#ffcc00,#ff3b30);transition:width .1s}
+a{color:#9db4ff} footer{color:#889;font-size:14px;margin-top:32px}
+</style>
+</head>
+<body><main>
+<h1>Snore Decibel Test</h1>
+<p>How loud is that snore, really? Tap start, allow microphone access, and make (or play) a snoring sound near your device. Everything runs locally in your browser — nothing is recorded or uploaded.</p>
+<div class="card">
+<div id="db">-- dB</div>
+<div class="bar"><div id="fill"></div></div>
+<p id="peak">Peak: -- dB</p>
+<p id="verdict"></p>
+<p style="text-align:center"><button id="start">Start test</button></p>
+</div>
+<div class="card">
+<h2>What the numbers mean</h2>
+<p>Quiet breathing is around 30 dB, a normal conversation about 60 dB. Snoring above roughly 50 dB is easily heard through a wall, and very loud snoring can pass 70–80 dB. Phone microphones are not calibrated instruments, so treat this as a fun estimate, not a medical measurement.</p>
+<p>Want to know what you sound like all night, not just for ten seconds? <a href="https://play.google.com/store/apps/details?id=com.snoring.snormate">SnorMate</a> records only the noisy moments while you sleep and keeps them on your phone. No account, no ads, nothing uploaded.</p>
+</div>
+<footer>SnorMate Studio · <a href="./index.html">Home</a> · <a href="./sleep-cycle-calculator.html">Sleep cycle calculator</a> · <a href="./privacy.html">Privacy</a></footer>
+</main>
+<script>
+var peak=0, running=false;
+document.getElementById('start').onclick=async function(){
+  if(running) return; running=true; this.textContent='Listening… make a snore sound';
+  try{
+    var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    var src=ctx.createMediaStreamSource(stream);
+    var an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+    var buf=new Float32Array(an.fftSize);
+    function tick(){
+      an.getFloatTimeDomainData(buf);
+      var sum=0; for(var i=0;i<buf.length;i++) sum+=buf[i]*buf[i];
+      var rms=Math.sqrt(sum/buf.length);
+      var db=rms>0? Math.max(20, Math.min(100, 20*Math.log10(rms)+100)) : 20;
+      if(db>peak) peak=db;
+      document.getElementById('db').textContent=Math.round(db)+' dB';
+      document.getElementById('fill').style.width=((db-20)/80*100)+'%';
+      document.getElementById('peak').textContent='Peak: '+Math.round(peak)+' dB';
+      document.getElementById('verdict').textContent =
+        peak<40?'Very quiet — barely a snore.':
+        peak<50?'Mild snoring. A light sleeper nearby might notice.':
+        peak<65?'Clearly audible snoring — conversation level.':
+        peak<80?'Loud snoring. The next room can probably hear it.':
+        'Extremely loud. Worth recording a full night to see the pattern.';
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }catch(e){
+    document.getElementById('verdict').textContent='Microphone access was blocked. Allow it in your browser settings and try again.';
+    running=false; this.textContent='Start test';
+  }
+};
+</script>
+</body></html>

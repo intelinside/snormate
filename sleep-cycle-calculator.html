@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep Cycle Calculator — Best Time to Wake Up | SnorMate</title>
+<meta name="description" content="Free sleep cycle calculator. Enter your wake-up time or bedtime and get the best times to sleep or wake up based on 90-minute sleep cycles.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1026;color:#e8eaf6;margin:0;padding:24px;line-height:1.6}
+main{max-width:680px;margin:0 auto}
+h1{font-size:28px} .card{background:#161d3d;border-radius:16px;padding:20px;margin:16px 0}
+label{display:block;margin:12px 0 6px;color:#aab} input,select,button{font-size:17px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#0e1430;color:#fff}
+button{background:#6c5ce7;border:0;cursor:pointer;margin-top:14px}
+.result{font-size:20px;margin-top:16px} .time{display:inline-block;background:#232b52;border-radius:10px;padding:8px 14px;margin:4px}
+a{color:#9db4ff} footer{color:#889;font-size:14px;margin-top:32px}
+</style>
+</head>
+<body><main>
+<h1>Sleep Cycle Calculator</h1>
+<p>We sleep in cycles of about 90 minutes. Waking up at the end of a cycle usually feels easier than waking up in the middle of one. Pick a time below to see your best options.</p>
+<div class="card">
+<label for="mode">I want to calculate from my</label>
+<select id="mode"><option value="wake">Wake-up time → when to go to bed</option><option value="bed">Bedtime → when to wake up</option></select>
+<label for="time">Time</label>
+<input type="time" id="time" value="07:00">
+<br><button id="calc">Calculate</button>
+<div class="result" id="out"></div>
+</div>
+<div class="card">
+<h2>How it works</h2>
+<p>Each full sleep cycle lasts roughly 90 minutes, and most people need 5–6 cycles (7.5–9 hours). We also add about 15 minutes to fall asleep. This is a general guide, not medical advice — your own rhythm matters more than any calculator.</p>
+<p>Snoring can break up your sleep cycles without you noticing. <a href="https://play.google.com/store/apps/details?id=com.snoring.snormate">SnorMate</a> records only the sounds you make at night, locally on your phone, so you can hear what your night actually sounded like. No account, no ads, nothing uploaded.</p>
+</div>
+<footer>SnorMate Studio · <a href="./index.html">Home</a> · <a href="./snore-decibel-test.html">Snore decibel test</a> · <a href="./privacy.html">Privacy</a></footer>
+</main>
+<script>
+function fmt(d){return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
+document.getElementById('calc').onclick=function(){
+  var mode=document.getElementById('mode').value;
+  var t=document.getElementById('time').value||'07:00';
+  var parts=t.split(':'); var base=new Date(); base.setHours(+parts[0],+parts[1],0,0);
+  var out=document.getElementById('out'); var html='';
+  if(mode==='wake'){
+    html='<p>To wake up at <b>'+fmt(base)+'</b>, try going to bed at:</p>';
+    [6,5,4].forEach(function(c){var d=new Date(base.getTime()-c*90*60000-15*60000);
+      html+='<span class="time">'+fmt(d)+' ('+c+' cycles)</span>';});
+  }else{
+    html='<p>If you go to bed at <b>'+fmt(base)+'</b>, try waking up at:</p>';
+    [4,5,6].forEach(function(c){var d=new Date(base.getTime()+c*90*60000+15*60000);
+      html+='<span class="time">'+fmt(d)+' ('+c+' cycles)</span>';});
+  }
+  out.innerHTML=html;
+};
+document.getElementById('calc').click();
+</script>
+</body></html>
